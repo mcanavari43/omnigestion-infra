@@ -15,7 +15,7 @@ Este documento reúne las funcionalidades identificadas durante el desarrollo de
 - Notificaciones push de stock bajo
 - Asistente por voz/texto con IA
 - Módulo de Agenda (turnos)
-- Carga de facturas por foto con IA (Gemini API)
+- Carga de facturas por foto con IA (Gemini API) — la subida de imagen del comprobante ya está implementada en v1.0 (endpoint POST /api/expenses/{id}/receipt, tanto en frontend web como mobile); falta la lectura automática del comprobante con IA para completar los campos (nombre, categoría, fecha, monto) automáticamente.
 - Notificaciones externas a clientes
 - Sincronización/backup entre modo local y modo cloud operando de forma conjunta
 
