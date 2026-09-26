@@ -23,6 +23,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/omnigestion
       SPRING_DATASOURCE_USERNAME: omnigestion
       SPRING_DATASOURCE_PASSWORD: omnigestion123
+      TZ: Europe/Rome
     ports:
       - "8080:8080"
 
