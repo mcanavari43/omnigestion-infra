@@ -2,6 +2,7 @@ services:
   postgres:
     image: postgres:16
     container_name: omnigestion-db
+    restart: unless-stopped
     environment:
       POSTGRES_DB: omnigestion
       POSTGRES_USER: omnigestion
@@ -17,6 +18,7 @@ services:
     volumes:
       - product_images:/app/uploads
     container_name: omnigestion-backend
+    restart: unless-stopped
     depends_on:
       - postgres
     environment:
@@ -26,6 +28,16 @@ services:
       TZ: Europe/Rome
     ports:
       - "8080:8080"
+
+  frontend:
+    build:
+      context: ../omnigestion-frontend
+    container_name: omnigestion-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
 
 volumes:
   postgres_data:
