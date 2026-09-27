@@ -7,8 +7,7 @@ Este documento reúne las funcionalidades identificadas durante el desarrollo de
 ## Funcionalidades de negocio
 
 - Entidad Cliente/Contactos, para no re-solicitar datos en ventas bajo pedido recurrentes
-- Módulo de Proveedores (entidad Supplier), con actualización masiva de precios y comparador
-- Recordatorio de reposición de stock en el momento de detectar faltante durante una venta (requiere módulo Proveedores)
+- Módulo de Proveedores y Solicitud de Pedidos: entidad Supplier (proveedor), con actualización masiva de precios por porcentaje (ej. "el proveedor sube 4%" recalcula automáticamente el costPrice de los productos asociados) y comparador entre proveedores. Se integra con el sistema de Stock: cuando el sistema detecta que un producto está por debajo de su cantidad mínima (o se queda sin stock durante una venta en POS), ofrece generar una Solicitud de Pedido al proveedor correspondiente con un clic, en vez de solo mostrar un aviso pasivo. Se considera además una sección de navegación propia ("Solicitar Pedido") donde el Dueño puede ver y gestionar el estado de las solicitudes hechas a proveedores (pendiente, confirmada, recibida), separado del flujo de venta al cliente (Pedido Pendiente del cliente final). Absorbe la entrada anterior de "recordatorio de reposición de stock al detectar faltante durante una venta".
 - Devolución de productos con reembolso de dinero, relacionada a la venta original
 - Seña/anticipo con penalidad por cancelación de pedidos bajo pedido
 - Dashboard con resumen del negocio (ventas del día, productos más vendidos, alertas de stock consolidadas), incluyendo versión mobile
@@ -28,4 +27,4 @@ Este documento reúne las funcionalidades identificadas durante el desarrollo de
 - Encriptación de contraseñas con BCryptPasswordEncoder (actualmente en texto plano, documentado como decisión consciente de alcance en TROUBLESHOOTING.md del repo omnigestion-backend)
 - Sticky footer perfecto en todas las pantallas (actualmente el footer aparece después del contenido, no siempre anclado al fondo de la ventana)
 
-Última actualización: 15/09/2026
+Última actualización: 27/09/2026
