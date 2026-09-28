@@ -2,28 +2,30 @@
 
 API_URL="http://localhost:8080/api"
 IMG_DIR="./seed-images"
+OWNER_USER="${OWNER_USER:-juan.perez}"
+OWNER_PASS="${OWNER_PASS:-1234}"
 
-echo "=== Paso 1: Creando usuario owner ==="
-curl -s -X POST "$API_URL/users" \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Juan Perez","username":"juan.perez","password":"1234"}' > /dev/null
+echo "=== Iniciando sesion como $OWNER_USER ==="
 
-echo "Promoviendo a owner en la base de datos..."
-docker exec omnigestion-db psql -U omnigestion -d omnigestion -c "UPDATE app_user SET role = 'owner' WHERE username = 'juan.perez';" > /dev/null
-
-echo "Usuario juan.perez creado y promovido a owner."
-echo ""
-
-echo "=== Paso 2: Cargando datos de ejemplo ==="
-
-TOKEN=$(curl -s -X POST "$API_URL/users/login" \
-  -H "Content-Type: application/json" \
-  -d '{"username":"juan.perez","password":"1234"}' | grep -o '"token":"[^"]*' | cut -d'"' -f4)
+# El backend crea el owner al arrancar; si recien levanto, reintenta unos segundos
+TOKEN=""
+for i in $(seq 1 30); do
+  TOKEN=$(curl -s -X POST "$API_URL/users/login" \
+    -H "Content-Type: application/json" \
+    -d "{\"username\":\"$OWNER_USER\",\"password\":\"$OWNER_PASS\"}" | grep -o '"token":"[^"]*' | cut -d'"' -f4)
+  [ -n "$TOKEN" ] && break
+  echo "Esperando al backend... ($i/30)"
+  sleep 2
+done
 
 if [ -z "$TOKEN" ]; then
-  echo "Error: no se pudo obtener el token."
+  echo "Error: no se pudo obtener el token. Verifica que el backend este levantado y las credenciales del owner."
   exit 1
 fi
+
+echo "Token obtenido."
+echo ""
+echo "=== Cargando datos de ejemplo ==="
 
 create_product() {
   local name="$1"
@@ -49,7 +51,7 @@ create_product() {
     curl -s -X POST "$API_URL/stock/$PRODUCT_ID/movements?type=in&quantity=$initialStock&reason=Stock%20inicial" \
       -H "Authorization: Bearer $TOKEN" > /dev/null
   else
-    echo "Error al crear: $name"
+    echo "Error al crear: $name  ->  $RESPONSE"
   fi
 }
 
@@ -67,6 +69,4 @@ create_product "Jabon" "JAB-001" "Jabon de manos" 2500 700 "6cb04a65-0021-46ca-b
 create_product "Candado bronce" "CAN-001" "Candado resistente" 850 500 "e3f9bbd7-4c04-4660-90de-0ac71821e93c_candadoBronce.jpg" 20
 
 echo ""
-echo "=== Setup completo ==="
-echo "Usuario: juan.perez / Contraseña: 1234 (rol: owner)"
-echo "12 productos cargados con imagenes y stock inicial."
+echo "=== Datos de ejemplo cargados: 12 productos con imagen y stock ==="
