@@ -1,7 +1,11 @@
 #!/bin/bash
+set -euo pipefail
 
-API_URL="http://localhost:8080/api"
-IMG_DIR="./seed-images"
+# All values can be overridden from the environment
+API_URL="${API_URL:-http://localhost:8080/api}"
+# Resolve seed images relative to this script so it runs from any directory
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+IMG_DIR="$SCRIPT_DIR/seed-images"
 OWNER_USER="${OWNER_USER:-juan.perez}"
 OWNER_PASS="${OWNER_PASS:-1234}"
 
@@ -12,7 +16,7 @@ TOKEN=""
 for i in $(seq 1 30); do
   TOKEN=$(curl -s -X POST "$API_URL/users/login" \
     -H "Content-Type: application/json" \
-    -d "{\"username\":\"$OWNER_USER\",\"password\":\"$OWNER_PASS\"}" | grep -o '"token":"[^"]*' | cut -d'"' -f4)
+    -d "{\"username\":\"$OWNER_USER\",\"password\":\"$OWNER_PASS\"}" | grep -o '"token":"[^"]*' | cut -d'"' -f4 || true)
   [ -n "$TOKEN" ] && break
   echo "Esperando al backend... ($i/30)"
   sleep 2
@@ -27,6 +31,30 @@ echo "Token obtenido."
 echo ""
 echo "=== Cargando datos de ejemplo ==="
 
+# Existing (non-deleted) products, fetched once to keep the script idempotent
+EXISTING_PRODUCTS=$(curl -sf "$API_URL/products" -H "Authorization: Bearer $TOKEN") || {
+  echo "Error: no se pudo obtener la lista de productos."
+  exit 1
+}
+
+product_exists() {
+  local code="$1"
+  if command -v jq > /dev/null 2>&1; then
+    echo "$EXISTING_PRODUCTS" | jq -e --arg c "$code" 'any(.[]; .externalCode == $c)' > /dev/null
+  else
+    echo "$EXISTING_PRODUCTS" | grep -q "\"externalCode\":\"$code\""
+  fi
+}
+
+# Prints a warning when an HTTP status code is not 2xx
+check_status() {
+  local status="$1"
+  local what="$2"
+  if [[ "$status" != 2* ]]; then
+    echo "  Warning: $what fallo (HTTP $status)"
+  fi
+}
+
 create_product() {
   local name="$1"
   local externalCode="$2"
@@ -36,20 +64,28 @@ create_product() {
   local imageFile="$6"
   local initialStock="$7"
 
+  if product_exists "$externalCode"; then
+    echo "skip $externalCode"
+    return 0
+  fi
+
   RESPONSE=$(curl -s -X POST "$API_URL/products" \
     -H "Authorization: Bearer $TOKEN" \
     -H "Content-Type: application/json" \
     -d "{\"name\":\"$name\",\"externalCode\":\"$externalCode\",\"description\":\"$description\",\"salePrice\":$salePrice,\"costPrice\":$costPrice}")
 
-  PRODUCT_ID=$(echo "$RESPONSE" | grep -o '"id":[0-9]*' | head -1 | cut -d':' -f2)
+  PRODUCT_ID=$(echo "$RESPONSE" | grep -o '"id":[0-9]*' | head -1 | cut -d':' -f2 || true)
 
   if [ -n "$PRODUCT_ID" ]; then
     echo "Creado: $name (id: $PRODUCT_ID)"
-    curl -s -X POST "$API_URL/products/$PRODUCT_ID/image" \
+    # "|| true" keeps one failed call from aborting the whole run; the status is checked instead
+    STATUS=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API_URL/products/$PRODUCT_ID/image" \
       -H "Authorization: Bearer $TOKEN" \
-      -F "file=@$IMG_DIR/$imageFile" > /dev/null
-    curl -s -X POST "$API_URL/stock/$PRODUCT_ID/movements?type=in&quantity=$initialStock&reason=Stock%20inicial" \
-      -H "Authorization: Bearer $TOKEN" > /dev/null
+      -F "file=@$IMG_DIR/$imageFile" || true)
+    check_status "$STATUS" "subida de imagen ($imageFile)"
+    STATUS=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API_URL/stock/$PRODUCT_ID/movements?type=in&quantity=$initialStock&reason=Stock%20inicial" \
+      -H "Authorization: Bearer $TOKEN" || true)
+    check_status "$STATUS" "stock inicial"
   else
     echo "Error al crear: $name  ->  $RESPONSE"
   fi
@@ -69,4 +105,4 @@ create_product "Jabon" "JAB-001" "Jabon de manos" 2500 700 "6cb04a65-0021-46ca-b
 create_product "Candado bronce" "CAN-001" "Candado resistente" 850 500 "e3f9bbd7-4c04-4660-90de-0ac71821e93c_candadoBronce.jpg" 20
 
 echo ""
-echo "=== Datos de ejemplo cargados: 12 productos con imagen y stock ==="
+echo "=== Carga de datos de ejemplo finalizada ==="

@@ -7,10 +7,16 @@ services:
       POSTGRES_DB: omnigestion
       POSTGRES_USER: omnigestion
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-omnigestion123}
+    # Only reachable from this machine; the backend uses the internal network
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U omnigestion -d omnigestion"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   backend:
     build:
@@ -20,7 +26,8 @@ services:
     container_name: omnigestion-backend
     restart: unless-stopped
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/omnigestion
       SPRING_DATASOURCE_USERNAME: omnigestion

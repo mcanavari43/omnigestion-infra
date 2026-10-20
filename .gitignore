@@ -1,2 +1,9 @@
 # Local secrets (copy .env.example to .env)
 .env
+
+# IDE and local agent tooling
+.idea/
+.atl/
+
+# Dependencies
+node_modules/
