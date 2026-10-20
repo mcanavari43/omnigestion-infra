@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: omnigestion
       POSTGRES_USER: omnigestion
-      POSTGRES_PASSWORD: omnigestion123
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-omnigestion123}
     ports:
       - "5432:5432"
     volumes:
@@ -24,7 +24,12 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/omnigestion
       SPRING_DATASOURCE_USERNAME: omnigestion
-      SPRING_DATASOURCE_PASSWORD: omnigestion123
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-omnigestion123}
+      # Passed through only when defined (shell or .env); otherwise the backend defaults apply
+      JWT_SECRET:
+      APP_OWNER_NAME:
+      APP_OWNER_USERNAME:
+      APP_OWNER_PASSWORD:
       TZ: Europe/Rome
     ports:
       - "8080:8080"
