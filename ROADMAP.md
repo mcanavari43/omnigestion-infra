@@ -20,11 +20,29 @@ Este documento reúne las funcionalidades identificadas durante el desarrollo de
 
 ## Mejoras técnicas identificadas durante el desarrollo
 
-- Completar validación de permisos (RF-32) en los módulos Productos, POS y Usuarios (ya implementado como patrón de referencia en Gastos)
-- Usar códigos de estado HTTP semánticamente correctos (403 Forbidden en vez de 500) cuando se rechaza una acción por falta de permisos
-- Persistencia del carrito de venta en POS al navegar entre pantallas (por ejemplo, usando localStorage)
 - Permitir crear una venta bajo pedido manualmente desde POS, independientemente de si hay stock suficiente
-- Encriptación de contraseñas con BCryptPasswordEncoder (actualmente en texto plano, documentado como decisión consciente de alcance en TROUBLESHOOTING.md del repo omnigestion-backend)
 - Sticky footer perfecto en todas las pantallas (actualmente el footer aparece después del contenido, no siempre anclado al fondo de la ventana)
+- HTTPS en el despliegue (actualmente Nginx y el backend atienden por HTTP)
+- Uso de BigDecimal en todos los importes (ventas, precios y gastos todavía usan Double)
+- Sesión persistente en la app mobile (actualmente el token se guarda solo en memoria y se pierde al cerrar la app)
+- Revisión formal de seguridad según OWASP
 
-Última actualización: 27/09/2026
+## Mejoras técnicas completadas
+
+- Validación de permisos (RF-32) en Productos, POS y Usuarios, además de Gastos (SCRUM-26)
+- Persistencia del carrito de venta en POS al navegar entre pantallas, mediante localStorage (SCRUM-28)
+- Encriptación de contraseñas con BCrypt, con migración de las contraseñas en texto plano al iniciar sesión (SCRUM-48)
+- Registro cerrado: solo el owner autenticado puede crear usuarios (SCRUM-49)
+- Autenticación con Spring Security y códigos HTTP correctos: 401 sin token o con token inválido, 403 por falta de permisos (SCRUM-50)
+- Rechazo de tokens de usuarios desactivados o eliminados (SCRUM-51)
+- Secretos (contraseña de base de datos, clave JWT, usuario owner inicial) en variables de entorno con `.env.example` (SCRUM-52)
+- Subida segura de imágenes: solo JPG, PNG y WEBP de hasta 10 MB, guardadas con nombre aleatorio (SCRUM-53)
+- Operaciones de ventas y stock transaccionales, con validación de reglas de stock (SCRUM-54)
+- Eliminación de gastos solo para el owner y con motivo obligatorio (SCRUM-55)
+- URLs relativas de API e imágenes en el frontend web, con proxy Nginx hacia el backend (SCRUM-45)
+- Guards de ruta, interceptor con token y manejo de 401, y mensajes de error del backend visibles en el frontend web (SCRUM-56)
+- Limpieza de la app mobile: eliminación del encabezado X-User-Id, URL de API de producción y mensajes de error del backend (SCRUM-57)
+- Limpieza de infraestructura: healthcheck de PostgreSQL, puerto 5432 solo en localhost y script de carga inicial idempotente (SCRUM-58)
+- Tests del backend actualizados y estructurados con Arrange-Act-Assert (SCRUM-59)
+
+Última actualización: 21/10/2026
