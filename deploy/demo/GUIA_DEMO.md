@@ -33,6 +33,7 @@ Internet ──443──> nginx del host (Certbot) ──> 127.0.0.1:9300
 | Puertos 80/443 | Los sigue manejando el nginx del host | — |
 | Base de datos / backend | Sin puertos publicados | — |
 | Memoria del backend | Heap máximo 512 MB | Sí: `DEMO_JAVA_OPTS` |
+| Orígenes CORS permitidos | `https://demo.omnigestion.app` | Sí: `DEMO_CORS_ALLOWED_ORIGINS` (lista separada por comas) |
 | Datos | 12 productos base + 30 ilustrados (escenario TP5), todos ficticios | `catalogo-demo.txt` |
 
 ---
@@ -373,6 +374,7 @@ Para volver a la última versión: `git checkout main && git pull` en cada repo 
 |---------|----------------|-----------|
 | **502 Bad Gateway** en el dominio | El stack no está arriba o el puerto no coincide | `dcdemo ps`; `curl -I http://127.0.0.1:9300`; comparar `DEMO_HTTP_PORT` con `proxy_pass`; `sudo tail /var/log/nginx/error.log` |
 | 502 solo en `/api` | El backend todavía arranca o falló | `dcdemo logs --tail 100 backend` |
+| 403 "Invalid CORS request" al iniciar sesión | El origen del navegador no está en `APP_CORS_ALLOWED_ORIGINS` del backend | Verificar `DEMO_CORS_ALLOWED_ORIGINS` (por defecto `https://demo.omnigestion.app`); si el backend es anterior a esta variable, `git pull` en el backend y `dcdemo up -d --build backend`; luego reintentar |
 | `port is already allocated` / `address already in use` | Otro proceso usa 9300 | `sudo ss -ltnp \| grep 9300`; cambiar `DEMO_HTTP_PORT` y el `proxy_pass`, luego `dcdemo up -d` y recargar nginx |
 | `required variable ... is missing a value` | Falta un secreto en `.env` | Completar el paso 3 |
 | Certbot falla el desafío HTTP | DNS o sitio no habilitado | `dig +short demo.omnigestion.app`; `curl -I http://demo.omnigestion.app`; `sudo nginx -t` |
