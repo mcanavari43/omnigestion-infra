@@ -1,0 +1,80 @@
+# Public demo stack (https://demo.omnigestion.app).
+# Standalone file: it does not extend ../../docker-compose.yml, so the demo never
+# shares containers, ports or volumes with a local/dev stack.
+#
+# Expected layout on the server (the repos cloned as siblings):
+#   ~/omnigestion/omnigestion-infra      <- this file lives in deploy/demo/
+#   ~/omnigestion/omnigestion-backend
+#   ~/omnigestion/omnigestion-frontend
+#
+# Usage (from omnigestion-infra):
+#   docker compose -f deploy/demo/compose.demo.yml --env-file deploy/demo/.env up -d --build
+#
+# Only the frontend is published, and only on 127.0.0.1; the host nginx proxies to it.
+
+name: omnigestion-demo
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: omnigestion
+      POSTGRES_USER: omnigestion
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/demo/.env}
+    # No published port: only reachable from the backend over the internal network
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U omnigestion -d omnigestion"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging: *default-logging
+
+  backend:
+    build:
+      context: ../../../omnigestion-backend
+    image: omnigestion-demo-backend:latest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/omnigestion
+      SPRING_DATASOURCE_USERNAME: omnigestion
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/demo/.env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in deploy/demo/.env}
+      APP_OWNER_NAME: ${APP_OWNER_NAME:-Dueno Demo}
+      APP_OWNER_USERNAME: ${APP_OWNER_USERNAME:-dueno.demo}
+      APP_OWNER_PASSWORD: ${APP_OWNER_PASSWORD:?Set APP_OWNER_PASSWORD in deploy/demo/.env}
+      # Keep the logs readable on a shared server
+      SPRING_JPA_SHOW_SQL: "false"
+      # Cap the JVM heap so the demo cannot starve the other apps on the VPS
+      JAVA_TOOL_OPTIONS: ${DEMO_JAVA_OPTS:--Xms128m -Xmx512m}
+      TZ: Europe/Rome
+    volumes:
+      - product_images:/app/uploads
+    # No published port: the frontend nginx proxies /api and /uploads to backend:8080
+    logging: *default-logging
+
+  frontend:
+    build:
+      context: ../../../omnigestion-frontend
+    image: omnigestion-demo-frontend:latest
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:${DEMO_HTTP_PORT:-9300}:80"
+    logging: *default-logging
+
+volumes:
+  postgres_data:
+  product_images:

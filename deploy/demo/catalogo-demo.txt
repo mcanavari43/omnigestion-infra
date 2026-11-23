@@ -1,0 +1,32 @@
+# Catalogo ficticio del escenario TP5 (30 productos ilustrados). Formato: campos separados por |
+# codigo|nombre|descripcion|precio_venta|precio_costo|stock_inicial|imagen
+BIS-001|bisagra cazoleta 35mm x 2 u.|par|2100|950|24|c077881e-8074-4edc-91e6-80f35cbeb374.png
+CAB-001|cable unipolar 2.5mm x 10 m|rollo 10 m|9800|5600|9|9eef4064-5826-4e6b-822e-287b8bc9fd67.png
+CAN-002|candado acero 40mm||4600|2300|10|aa0fc7cf-5873-4293-8cee-82e973964f0e.png
+CIN-002|cinta aisladora negra||900|350|48|b7a3b295-68eb-4e38-9a7f-af824c608f82.png
+CLA-001|clavo punta paris 2 pulgadas x 1 kg|1 kg|2400|1100|30|a0d3e81d-67d6-483b-a3ff-cea3689c9541.png
+CUT-001|cutter profesional 18mm||2900|1300|19|db12986a-66a8-40c1-8b2d-fe3a5b8cc8f2.png
+ENC-001|enchufe macho 10a||1300|550|26|cb8ab540-0008-4344-8418-eaba4718136e.png
+ESC-001|escalera aluminio 5 escalones||58000|36000|3|17ecaaa9-8669-4333-add5-d084c8e2de32.png
+LAM-001|lampara led 9w luz fria||1700|750|36|ff0d4b97-f5e9-4835-8b61-74069c3bff1b.png
+LIJ-001|lija al agua grano 120|pliego|650|250|60|ec57c8c7-9ca2-4590-bb6c-a8c29261dda7.png
+LIJ-002|lija al agua grano 220|pliego|650|250|55|2fbf00f7-4288-497b-94ec-6283423d8d5b.png
+LLA-001|llave francesa 10 pulgadas||12500|7200|6|568451e4-6425-475b-809b-a76e9ea3d49e.png
+LLA-002|llave combinada 13mm||4300|2100|11|0de3f4fb-bef4-4f19-ad70-8e0ead5e22d6.png
+MEC-001|mecha acero rapido 6mm||1900|850|20|e5bce32a-188a-4406-b561-2c5c52b0bc99.png
+MEC-002|mecha para concreto 8mm||2700|1250|18|e99add62-d5a2-46ab-80ee-7caf9649f103.png
+MEC-003|mecha para madera 10mm||2300|1000|12|4e9abd44-9d83-4cab-a76a-886da456d4e4.png
+PIN-001|pincel cerda 2 pulgadas||1600|700|22|ca73fb25-b611-414b-9c63-435323f80bc2.png
+PIN-002|pincel cerda 4 pulgadas||2600|1150|14|150d6faa-4410-42e3-800b-ed8b95b64df6.png
+PIN-003|pintura latex interior blanca 4l||24000|14500|8|735393b9-c2c7-4050-8e83-24da1683fc83.png
+PIN-004|pinza de punta 6 pulgadas||6900|3600|9|463806ff-8bd5-4190-bc3b-41bd5baa53fc.png
+ROD-001|rodillo lana 22cm||5800|2700|10|d6174862-b8ae-4fd1-8cc3-534d73456939.png
+SER-001|serrucho carpintero 20 pulgadas||11800|6400|5|4e62b208-cc85-445f-b498-fc9eda2d5ffa.png
+SIL-001|silicona transparente 280ml||3600|1700|16|d57011b9-875e-4c06-8aa6-6bd1d08cf40c.png
+TAR-001|tarugo nylon 8mm x 50 u.|bolsa x 50|1800|800|50|234adc2f-d765-49bc-8926-5314c9d41fe6.png
+TAR-002|tarugo nylon 6mm x 50 u.|bolsa x 50|1500|650|45|536e94c7-7356-4f9b-8250-a421ee9b7963.png
+TEF-001|cinta teflon 1/2||500|180|70|ef7662e5-9440-4796-bdd6-b358dee74c8e.png
+TOR-001|tornillo parker 5mm x 10 u.|caja x 100|2200|1600|40|24909ac4-7f0f-4a7c-b973-045107cbca5f.png
+TOR-002|tornillo madera 6x40 x 10 u.|caja x 100|1800|1300|35|1e50401d-1598-400f-9e6f-9b7281a71d0e.png
+TOR-003|tornillo drywall 6x1 x 100 u.|caja x 100|2600|1200|25|ae7fc38c-453d-417e-a028-e5ea0895e04c.png
+ZAP-001|zapatilla 4 tomas con interruptor||8900|4800|7|6ea7323c-b090-4e35-994e-4b136fe99ea7.png

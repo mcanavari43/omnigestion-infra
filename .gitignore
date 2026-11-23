@@ -7,3 +7,6 @@
 
 # Dependencies
 node_modules/
+
+# Demo deployment: reset logs written on the server
+deploy/demo/logs/
